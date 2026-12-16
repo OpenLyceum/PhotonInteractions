@@ -203,6 +203,11 @@
         "firePhotonsHelp": "Sends photons into the detector and counts the energy each one deposits.",
         "clear": "Clear the spectrum",
         "clearHelp": "Empties the detector's histogram."
+      },
+      "responses": {
+        "firingStarted": "Firing photons into the detector to build the energy spectrum.",
+        "firingStopped": "Stopped firing photons.",
+        "scatteringUpdatedPattern": "Scattering angle {{angle}}: wavelength shifts by {{shift}} to {{scatteredWavelength}}, scattered photon {{scatteredEnergy}}."
       }
     },
     "xrayTube": {
@@ -224,6 +229,11 @@
         "axisHelp": "Plots the spectrum against wavelength or against photon energy.",
         "showMoseley": "Moseley plot",
         "presetHelp": "Sets the voltage and anode of this example."
+      },
+      "responses": {
+        "anodeChangedPattern": "Anode switched to {{target}}; characteristic lines present: {{lines}}.",
+        "linesExcitedPattern": "Characteristic lines now excited: {{lines}}.",
+        "noLinesExcited": "Voltage is below all characteristic K and L excitation edges; only the bremsstrahlung continuum remains."
       }
     },
     "pairProduction": {
@@ -243,6 +253,9 @@
         "share": "Electron's share of the kinetic energy",
         "shareHelp": "Percentage of the available kinetic energy carried by the electron. The positron takes the rest.",
         "magneticField": "Magnetic field"
+      },
+      "responses": {
+        "statusChangedPattern": "{{status}} for {{energy}} photon, {{surroundings}}."
       }
     },
     "annihilation": {
@@ -266,6 +279,12 @@
         "tracer": "Tracer",
         "tracerHelp": "Move the tracer inside the detector ring with the arrow keys or by dragging.",
         "tracerValuePattern": "Tracer {{x}} centimetres right and {{y}} centimetres up from the centre of the ring."
+      },
+      "responses": {
+        "onePhotonForbidden": "Single-photon annihilation is forbidden: momentum cannot be conserved without a second photon.",
+        "twoPhotonAllowed": "Two-photon annihilation restored; energy and momentum are both conserved.",
+        "recordingStarted": "PET scanner recording coincidence lines of response.",
+        "recordingStopped": "PET scanner stopped."
       }
     }
   },

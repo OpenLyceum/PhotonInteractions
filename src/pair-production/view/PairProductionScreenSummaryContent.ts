@@ -9,6 +9,7 @@
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import { formatEnergy } from "../../common/view/chartUtils.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import { PAIR_VIEW } from "../../PhotonInteractionsConstants.js";
@@ -64,6 +65,24 @@ export class PairProductionScreenSummaryContent extends ScreenSummaryContent {
       controlAreaContent: a11y.screenSummary.controlAreaStringProperty,
       currentDetailsContent: currentDetailsProperty,
       interactionHintContent: a11y.screenSummary.interactionHintStringProperty,
+    });
+
+    const statusUtterance = new Utterance();
+    const announceStatus = (): void => {
+      statusUtterance.alert = StringUtils.fillIn(a11y.responses.statusChangedPatternStringProperty.value, {
+        status: statusNames[model.statusProperty.value].value,
+        energy: formatEnergy(model.energyProperty.value, PAIR_VIEW.SUMMARY_PHOTON_DIGITS),
+        surroundings: surroundingsNames[model.surroundingsProperty.value].value.toLowerCase(),
+      });
+      this.addAccessibleContextResponse(statusUtterance);
+    };
+    model.statusProperty.lazyLink(announceStatus);
+    model.surroundingsProperty.lazyLink(announceStatus);
+
+    this.disposeEmitter.addListener(() => {
+      model.statusProperty.unlink(announceStatus);
+      model.surroundingsProperty.unlink(announceStatus);
+      currentDetailsProperty.dispose();
     });
   }
 }

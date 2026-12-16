@@ -203,6 +203,11 @@
         "firePhotonsHelp": "Envoie des photons dans le détecteur et compte l'énergie déposée par chacun.",
         "clear": "Effacer le spectre",
         "clearHelp": "Vide l'histogramme du détecteur."
+      },
+      "responses": {
+        "firingStarted": "Envoi de photons dans le détecteur pour construire le spectre d'énergie.",
+        "firingStopped": "Envoi de photons arrêté.",
+        "scatteringUpdatedPattern": "Angle de diffusion {{angle}} : la longueur d'onde augmente de {{shift}} jusqu'à {{scatteredWavelength}}, photon diffusé à {{scatteredEnergy}}."
       }
     },
     "xrayTube": {
@@ -224,6 +229,11 @@
         "axisHelp": "Trace le spectre selon la longueur d'onde ou selon l'énergie du photon.",
         "showMoseley": "Diagramme de Moseley",
         "presetHelp": "Règle la tension et l'anode de cet exemple."
+      },
+      "responses": {
+        "anodeChangedPattern": "Anode changée pour {{target}} ; raies caractéristiques présentes : {{lines}}.",
+        "linesExcitedPattern": "Raies caractéristiques maintenant excitées : {{lines}}.",
+        "noLinesExcited": "La tension est sous tous les seuils d'excitation K et L ; seul le spectre continu de freinage subsiste."
       }
     },
     "pairProduction": {
@@ -243,6 +253,9 @@
         "share": "Part de l'énergie cinétique prise par l'électron",
         "shareHelp": "Pourcentage de l'énergie cinétique disponible emporté par l'électron. Le positron prend le reste.",
         "magneticField": "Champ magnétique"
+      },
+      "responses": {
+        "statusChangedPattern": "{{status}} pour un photon de {{energy}}, {{surroundings}}."
       }
     },
     "annihilation": {
@@ -266,6 +279,12 @@
         "tracer": "Traceur",
         "tracerHelp": "Déplacez le traceur dans l'anneau de détecteurs avec les flèches du clavier ou en le faisant glisser.",
         "tracerValuePattern": "Traceur à {{x}} centimètres à droite et {{y}} centimètres au-dessus du centre de l'anneau."
+      },
+      "responses": {
+        "onePhotonForbidden": "L'annihilation en un seul photon est interdite : la quantité de mouvement ne peut pas être conservée sans un second photon.",
+        "twoPhotonAllowed": "Annihilation en deux photons rétablie ; l'énergie et la quantité de mouvement sont toutes deux conservées.",
+        "recordingStarted": "Le tomographe TEP enregistre les lignes de réponse en coïncidence.",
+        "recordingStopped": "Tomographe TEP arrêté."
       }
     }
   },

@@ -203,6 +203,11 @@
         "firePhotonsHelp": "Envía fotones al detector y cuenta la energía que deposita cada uno.",
         "clear": "Borrar el espectro",
         "clearHelp": "Vacía el histograma del detector."
+      },
+      "responses": {
+        "firingStarted": "Lanzando fotones al detector para construir el espectro de energía.",
+        "firingStopped": "Se detuvo el lanzamiento de fotones.",
+        "scatteringUpdatedPattern": "Ángulo de dispersión {{angle}}: la longitud de onda aumenta {{shift}} hasta {{scatteredWavelength}}, fotón dispersado de {{scatteredEnergy}}."
       }
     },
     "xrayTube": {
@@ -224,6 +229,11 @@
         "axisHelp": "Traza el espectro según la longitud de onda o según la energía del fotón.",
         "showMoseley": "Diagrama de Moseley",
         "presetHelp": "Ajusta el voltaje y el ánodo de este ejemplo."
+      },
+      "responses": {
+        "anodeChangedPattern": "Ánodo cambiado a {{target}}; líneas características presentes: {{lines}}.",
+        "linesExcitedPattern": "Líneas características excitadas ahora: {{lines}}.",
+        "noLinesExcited": "El voltaje está por debajo de todos los umbrales de excitación K y L; solo queda el espectro continuo de frenado."
       }
     },
     "pairProduction": {
@@ -243,6 +253,9 @@
         "share": "Parte de la energía cinética que toma el electrón",
         "shareHelp": "Porcentaje de la energía cinética disponible que se lleva el electrón. El positrón toma el resto.",
         "magneticField": "Campo magnético"
+      },
+      "responses": {
+        "statusChangedPattern": "{{status}} para un fotón de {{energy}}, {{surroundings}}."
       }
     },
     "annihilation": {
@@ -266,6 +279,12 @@
         "tracer": "Trazador",
         "tracerHelp": "Mueve el trazador dentro del anillo de detectores con las flechas del teclado o arrastrándolo.",
         "tracerValuePattern": "Trazador a {{x}} centímetros a la derecha y {{y}} centímetros por encima del centro del anillo."
+      },
+      "responses": {
+        "onePhotonForbidden": "La aniquilación en un solo fotón está prohibida: el momento no puede conservarse sin un segundo fotón.",
+        "twoPhotonAllowed": "Aniquilación en dos fotones restablecida; se conservan tanto la energía como el momento.",
+        "recordingStarted": "El escáner PET está registrando líneas de respuesta en coincidencia.",
+        "recordingStopped": "Escáner PET detenido."
       }
     }
   },

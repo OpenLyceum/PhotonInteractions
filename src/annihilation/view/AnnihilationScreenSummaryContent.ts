@@ -8,6 +8,7 @@
 import { DerivedProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import { formatDegrees, formatEnergy } from "../../common/view/chartUtils.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import { ANNIHILATION_VIEW } from "../../PhotonInteractionsConstants.js";
@@ -40,6 +41,30 @@ export class AnnihilationScreenSummaryContent extends ScreenSummaryContent {
       controlAreaContent: a11y.screenSummary.controlAreaStringProperty,
       currentDetailsContent: currentDetailsProperty,
       interactionHintContent: a11y.screenSummary.interactionHintStringProperty,
+    });
+
+    const modeUtterance = new Utterance();
+    const onOnePhotonChange = (onePhoton: boolean): void => {
+      modeUtterance.alert = onePhoton
+        ? a11y.responses.onePhotonForbiddenStringProperty
+        : a11y.responses.twoPhotonAllowedStringProperty;
+      this.addAccessibleContextResponse(modeUtterance);
+    };
+    model.onePhotonProperty.lazyLink(onOnePhotonChange);
+
+    const recordingUtterance = new Utterance();
+    const onRecordingChange = (recording: boolean): void => {
+      recordingUtterance.alert = recording
+        ? a11y.responses.recordingStartedStringProperty
+        : a11y.responses.recordingStoppedStringProperty;
+      this.addAccessibleContextResponse(recordingUtterance);
+    };
+    model.recordingProperty.lazyLink(onRecordingChange);
+
+    this.disposeEmitter.addListener(() => {
+      model.onePhotonProperty.unlink(onOnePhotonChange);
+      model.recordingProperty.unlink(onRecordingChange);
+      currentDetailsProperty.dispose();
     });
   }
 }
