@@ -73,8 +73,7 @@ Full convention: [Baton/ACCESSIBILITY.md](https://github.com/OpenLyceum/Baton/bl
 
 ## Compliance carve-outs
 
-- **Grouped constants.** `PhotonInteractionsConstants.ts` uses topical `as const` objects rather
-  than a flat list of exports, as RelativisticDynamics and SpecialRelativity do.
+None.
 
 ## Commands
 
