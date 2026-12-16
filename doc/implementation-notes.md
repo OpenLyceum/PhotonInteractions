@@ -19,7 +19,10 @@ src/
                     SpectrumChart, MoseleyChart, ScreenView
   pair-production/  model/pairProduction.ts (pure), PairProductionModel; Event, Budget, ScreenView
   annihilation/     model/annihilation.ts + petRing.ts (pure), AnnihilationModel; Event, PetRing, ScreenView
-  preferences/      showEquations preference (?showEquations=false)
+  preferences/      showEquations preference (?showEquations / ?showEquations=false)
+  PhotonInteractionsConstants.ts  grouped `as const` blocks: PHYSICS, COMPTON, XRAY, PAIR,
+                                  ANNIHILATION, PANEL, CHART, CONTROLS, PREFERENCES, SCREEN_ICONS,
+                                  PHOTON_ARROW, *_VIEW, FONTS
 ```
 
 ## Principles
@@ -27,6 +30,13 @@ src/
 - **Pure physics, thin models.** Every formula lives in a pure module that the tests exercise
   directly. Screen models hold only the user's inputs as Properties and derive everything else
   with DerivedProperty.
+- **Grouped constants.** `src/PhotonInteractionsConstants.ts` groups physics constants, screen
+  parameters, shared chrome (`PANEL`, `CHART`, `CONTROLS`, `PREFERENCES`, `SCREEN_ICONS`,
+  `PHOTON_ARROW`, `FONTS`), and per-screen view layout (`COMPTON_VIEW`, `XRAY_VIEW`, `PAIR_VIEW`,
+  `ANNIHILATION_VIEW`) into topical `as const` objects.
+- **Bare equation query links.** `src/preferences/photonInteractionsQueryParameters.ts` declares
+  `showEquations` with `type: "custom"` (`parse: (value) => value !== "false"`) so both
+  `?showEquations=false` and bare `?showEquations` URLs work.
 - **One unit system.** keV and pm throughout the physics. The two screens whose controls are in
   MeV convert once, in the model (`energyProperty = 1000 × energyMeVProperty`).
 - **Accumulated data is a plain array plus an Emitter.** The detector histogram and the PET lines
@@ -75,6 +85,26 @@ src/
 ## Accessibility
 
 Standard fleet pattern: every screen has a live `*ScreenSummaryContent`, an explicit `pdomOrder`
-ending in Reset All, and a `*KeyboardHelpContent` (sliders, basic actions). The log-scale energy
-slider reports the physical value through `pdomCreateAriaValueText`. The PET tracer is a
-`RichDragListener` handle that announces its position when a drag ends.
+ending in Reset All, and a `*KeyboardHelpContent`. The log-scale energy slider reports the physical
+value through `pdomCreateAriaValueText`.
+
+- **Compton detector (`ComptonCollisionNode.ts`).** Carries both a pointer `DragListener` and a
+  `KeyboardDragListener` (left/right arrows, Shift for 1° steps), sharing `angleDegreesProperty`
+  with the angle control; `ComptonKeyboardHelpContent` documents the detector drag alongside
+  sliders and basic actions.
+- **PET tracer (`PetRingNode.ts`).** A 2D `RichDragListener` handle (arrows/WASD, Shift for finer
+  steps) that announces its position when a drag ends; `AnnihilationKeyboardHelpContent` includes
+  `MoveDraggableItemsKeyboardHelpSection` to document it.
+
+## Testing and runtime
+
+- **Runtime.** Node >= 26 (`engines` / `devEngines`), TypeScript 7, Biome, dependency-cruiser
+  (`npm run check:architecture`), and knip (`npm run check:unused`).
+- **Unit & leak tests (`npm test`).** Vitest (`happy-dom`, `--expose-gc`) covers pure physics and
+  models (`tests/compton.test.ts`, `tests/xraySpectrum.test.ts`, `tests/pairProduction.test.ts`,
+  `tests/annihilation.test.ts`, `tests/models.test.ts`) plus `tests/memory-leak.test.ts`
+  (`PhotonArrowNode`, `EquationNode`).
+- **Browser, fuzz, and soak.** Playwright runs `tests/browser/compton-keyboard.spec.ts`
+  (`npm run test:browser`), pointer/keyboard fuzz (`tests/fuzz/fuzz.spec.ts` via
+  `npm run test:fuzz[:quick|:long]`), and headless + browser memory soaks
+  (`tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` via `npm run test:soak`).
