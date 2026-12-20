@@ -25,7 +25,7 @@ src/
                                   PHOTON_ARROW, *_VIEW, FONTS
 ```
 
-## Principles
+## Key design decisions
 
 - **Pure physics, thin models.** Every formula lives in a pure module that the tests exercise
   directly. Screen models hold only the user's inputs as Properties and derive everything else
@@ -96,15 +96,11 @@ value through `pdomCreateAriaValueText`.
   steps) that announces its position when a drag ends; `AnnihilationKeyboardHelpContent` includes
   `MoveDraggableItemsKeyboardHelpSection` to document it.
 
-## Testing and runtime
+## Testing
 
-- **Runtime.** Node >= 26 (`engines` / `devEngines`), TypeScript 7, Biome, dependency-cruiser
-  (`npm run check:architecture`), and knip (`npm run check:unused`).
 - **Unit & leak tests (`npm test`).** Vitest (`happy-dom`, `--expose-gc`) covers pure physics and
   models (`tests/compton.test.ts`, `tests/xraySpectrum.test.ts`, `tests/pairProduction.test.ts`,
   `tests/annihilation.test.ts`, `tests/models.test.ts`) plus `tests/memory-leak.test.ts`
   (`PhotonArrowNode`, `EquationNode`).
-- **Browser, fuzz, and soak.** Playwright runs `tests/browser/compton-keyboard.spec.ts`
-  (`npm run test:browser`), pointer/keyboard fuzz (`tests/fuzz/fuzz.spec.ts` via
-  `npm run test:fuzz[:quick|:long]`), and headless + browser memory soaks
-  (`tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` via `npm run test:soak`).
+- **Browser tests (`npm run test:browser`).** Playwright runs `tests/browser/compton-keyboard.spec.ts`
+  for keyboard detector interaction.

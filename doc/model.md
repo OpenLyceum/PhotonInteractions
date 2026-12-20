@@ -3,6 +3,15 @@
 The physics behind each screen, the approximations made, and where the numbers come from.
 Code structure: [`implementation-notes.md`](implementation-notes.md).
 
+## Overview
+
+Photon Interactions examines relativistic photon–matter interactions across four screens —
+**Compton** (wavelength shift `Δλ = (h/m_e c)(1 − cos θ)`, Klein–Nishina angular sampling and
+scintillator recoil/photopeak spectra), **X-Ray Tube** (Duane–Hunt cutoff, Kramers bremsstrahlung
+continuum, characteristic K/L lines and Moseley's law across `Cr, Cu, Mo, Ag, W`), **Pair
+Production** (`γ → e⁻ + e⁺` nuclear recoil threshold and `1 T` magnetic-field curvature) and
+**Annihilation** (`e⁺ + e⁻ → 2γ` lab/CM kinematics and a 48-detector PET coincidence ring).
+
 ## Units and constants
 
 Energies in keV, momenta in keV/c, wavelengths in pm. CODATA 2022:
@@ -122,6 +131,22 @@ The deficit E/c − p is 2mₑc at rest and never reaches zero.
 **PET ring.** Forty-eight detectors on a ring of radius 40 cm. Each recorded annihilation is at
 rest (exactly back to back) in a random direction; the line of response joins the centres of the
 two detectors hit. Positron range, non-collinearity, scatter and time of flight are left out.
+
+## Simplifications and assumptions
+
+- **Schematic peak weights and detector response on Compton.** Compton wavelength shifts and recoil
+  edges are exact, while the bound-to-free peak ratio uses a one-parameter `sin(θ/2)/λ` curve and
+  the scintillator uses a fixed `12 %` photoelectric fraction with `1.5 %` Gaussian energy
+  resolution (omitting multiple scattering, backscatter and escape peaks).
+- **Unattenuated thick-target X-ray spectrum.** Kramers' continuum and Green–Cosslett line scaling
+  omit anode self-absorption and window filtering, and normalise intensity to the peak at maximum
+  tube current.
+- **Representative pair-production kinematics and schematic dE/dx spiral.** Pair production shows a
+  single representative event at characteristic opening angle `θ ≈ m_e c² / E` (capped at `1 rad`)
+  rather than sampling the full Bethe–Heitler angular distribution, with schematic track tightening
+  in the `1 T` field.
+- **Ideal at-rest two-photon PET ring.** PET coincidence lines assume zero positron range before
+  annihilation, exact `180°` collinearity and scatter-free detection.
 
 ## References
 
