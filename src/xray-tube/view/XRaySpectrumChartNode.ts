@@ -5,7 +5,7 @@
  * continuum, cut off sharply at the Duane–Hunt limit, with the anode's
  * characteristic lines standing on it.
  *
- * The horizontal axis depends only on the anode, never on the voltage, so that
+ * Each horizontal axis is fixed, whatever the voltage and the anode, so that
  * raising the voltage visibly moves the cutoff while the lines stay put. The
  * vertical axis is rescaled to the tallest feature at full current; the current
  * slider then scales the curve inside a fixed frame.
@@ -82,7 +82,7 @@ export class XRaySpectrumChartNode extends Node {
       ],
       (voltage, current, target, axis, wavelengthLimitLabel, energyLimitLabel) => {
         const againstEnergy = axis === "energy";
-        const xMax = againstEnergy ? Math.max(target.energyMaxKeV, 1.08 * voltage) : target.wavelengthMaxPm;
+        const xMax = againstEnergy ? XRAY.ENERGY_AXIS_MAX_KEV : XRAY.WAVELENGTH_AXIS_MAX_PM;
         const intensityAt = (x: number): number =>
           againstEnergy ? spectrumPerEnergy(x, voltage, target) : spectrumPerWavelength(x, voltage, target);
 
@@ -116,14 +116,11 @@ export class XRaySpectrumChartNode extends Node {
         curve.setDataSet(xs.map((x, i) => new Vector2(x, (raw[i] ?? 0) * scale)));
 
         limitLine.x = transform.modelToViewX(limitX);
-        limitLine.visible = limitX <= xMax;
         limitLabel.string = againstEnergy ? energyLimitLabel : wavelengthLimitLabel;
-        limitLabel.visible = limitLine.visible;
-        // Beside the cutoff, on the empty side: left of it against wavelength if there is room.
-        if (againstEnergy) {
-          limitLabel.right = Math.min(WIDTH - XRAY_VIEW.LIMIT_LINE_RIGHT_INSET, limitLine.x + limitLabel.width + 6);
-        } else {
-          limitLabel.left = limitLine.x + XRAY_VIEW.LIMIT_LABEL_LEFT_GAP;
+        // To the right of the cutoff, or to its left when it is too near the end of the axis.
+        limitLabel.left = limitLine.x + XRAY_VIEW.LIMIT_LABEL_GAP;
+        if (limitLabel.right > WIDTH - XRAY_VIEW.LIMIT_LINE_RIGHT_INSET) {
+          limitLabel.right = limitLine.x - XRAY_VIEW.LIMIT_LABEL_GAP;
         }
         limitLabel.bottom = HEIGHT - XRAY_VIEW.LIMIT_LABEL_BOTTOM_GAP;
 

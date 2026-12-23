@@ -36,9 +36,6 @@ export type XRayTarget = {
   /** K-shell binding energy, keV. */
   kEdgeKeV: number;
   lines: readonly XRayLine[];
-  /** Right-hand end of the wavelength axis, pm, and of the energy axis, keV. */
-  wavelengthMaxPm: number;
-  energyMaxKeV: number;
 };
 
 export const XRAY_TARGETS: readonly XRayTarget[] = [
@@ -52,8 +49,6 @@ export const XRAY_TARGETS: readonly XRayTarget[] = [
       { label: "Kα", energyKeV: 5.4117, edgeKeV: 5.989, weight: 1 },
       { label: "Kβ", energyKeV: 5.9467, edgeKeV: 5.989, weight: 0.15 },
     ],
-    wavelengthMaxPm: 300,
-    energyMaxKeV: 20,
   },
   {
     id: "copper",
@@ -65,8 +60,6 @@ export const XRAY_TARGETS: readonly XRayTarget[] = [
       { label: "Kα", energyKeV: 8.0411, edgeKeV: 8.979, weight: 1 },
       { label: "Kβ", energyKeV: 8.9053, edgeKeV: 8.979, weight: 0.17 },
     ],
-    wavelengthMaxPm: 200,
-    energyMaxKeV: 30,
   },
   {
     id: "molybdenum",
@@ -78,8 +71,6 @@ export const XRAY_TARGETS: readonly XRayTarget[] = [
       { label: "Kα", energyKeV: 17.4443, edgeKeV: 20.0, weight: 1 },
       { label: "Kβ", energyKeV: 19.6083, edgeKeV: 20.0, weight: 0.19 },
     ],
-    wavelengthMaxPm: 120,
-    energyMaxKeV: 50,
   },
   {
     id: "silver",
@@ -91,8 +82,6 @@ export const XRAY_TARGETS: readonly XRayTarget[] = [
       { label: "Kα", energyKeV: 22.1054, edgeKeV: 25.514, weight: 1 },
       { label: "Kβ", energyKeV: 24.9424, edgeKeV: 25.514, weight: 0.2 },
     ],
-    wavelengthMaxPm: 100,
-    energyMaxKeV: 60,
   },
   {
     id: "tungsten",
@@ -108,8 +97,6 @@ export const XRAY_TARGETS: readonly XRayTarget[] = [
       { label: "Lβ", energyKeV: 9.6724, edgeKeV: 11.544, weight: 0.15 },
       { label: "Lγ", energyKeV: 11.2859, edgeKeV: 11.544, weight: 0.03 },
     ],
-    wavelengthMaxPm: 180,
-    energyMaxKeV: 160,
   },
 ];
 

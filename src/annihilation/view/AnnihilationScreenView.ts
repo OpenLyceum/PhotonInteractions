@@ -46,6 +46,8 @@ export type AnnihilationScreenViewOptions = ScreenViewOptions;
 
 const MIDDLE_WIDTH: number = ANNIHILATION_VIEW.MIDDLE_WIDTH;
 const READOUT_WIDTH = MIDDLE_WIDTH - 24;
+/** Shown for the two photons' quantities while the single forbidden photon is drawn instead. */
+const NO_VALUE = "—";
 
 export class AnnihilationScreenView extends ScreenView {
   public constructor(
@@ -96,7 +98,9 @@ export class AnnihilationScreenView extends ScreenView {
 
     // ── Middle: the two photons ─────────────────────────────────────────────────
     const fromPhoton = (index: 0 | 1, format: (photon: FourMomentum) => string): TReadOnlyProperty<string> =>
-      new DerivedProperty([model.photonsProperty], (photons) => format(photons[index]));
+      new DerivedProperty([model.photonsProperty, model.onePhotonProperty], (photons, onePhoton) =>
+        onePhoton ? NO_VALUE : format(photons[index]),
+      );
     const energy = (photon: FourMomentum): string =>
       formatEnergy(photon.energy, ANNIHILATION_VIEW.PHOTON_ENERGY_DIGITS);
     const wavelength = (photon: FourMomentum): string =>
@@ -118,7 +122,9 @@ export class AnnihilationScreenView extends ScreenView {
           createReadoutRow(strings.photon2AngleStringProperty, fromPhoton(1, direction), second, READOUT_WIDTH),
           createReadoutRow(
             strings.openingAngleStringProperty,
-            new DerivedProperty([model.openingAngleProperty], (angle) => formatDegrees(angle)),
+            new DerivedProperty([model.openingAngleProperty, model.onePhotonProperty], (angle, onePhoton) =>
+              onePhoton ? NO_VALUE : formatDegrees(angle),
+            ),
             PhotonInteractionsColors.textColorProperty,
             READOUT_WIDTH,
           ),
@@ -181,6 +187,8 @@ export class AnnihilationScreenView extends ScreenView {
         accessibleHelpText: a11y.cmAngleHelpStringProperty,
         decimalPlaces: 0,
         delta: 1,
+        // The single photon can only go straight on.
+        enabledProperty: new DerivedProperty([model.onePhotonProperty], (onePhoton) => !onePhoton),
       },
     );
     const onePhotonCheckbox = createCheckbox(

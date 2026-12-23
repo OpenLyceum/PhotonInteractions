@@ -76,6 +76,9 @@ export class ComptonModel implements TModel {
   /** Number of photons detected so far. */
   public readonly eventCountProperty: NumberProperty;
 
+  /** Whether the detector has counted MAX_EVENTS photons and will take no more until cleared. */
+  public readonly detectorFullProperty: TReadOnlyProperty<boolean>;
+
   /** Counts per bin; bins span 0 … DETECTOR_RANGE_FACTOR × E. Read after {@link histogramChangedEmitter}. */
   public readonly histogram: number[];
   public readonly histogramChangedEmitter = new Emitter();
@@ -125,6 +128,7 @@ export class ComptonModel implements TModel {
     );
 
     this.eventCountProperty = new NumberProperty(0);
+    this.detectorFullProperty = new DerivedProperty([this.eventCountProperty], (count) => count >= COMPTON.MAX_EVENTS);
     this.histogram = new Array<number>(COMPTON.DETECTOR_BINS).fill(0);
 
     // A histogram collected at one energy means nothing at another.
@@ -176,19 +180,19 @@ export class ComptonModel implements TModel {
   }
 
   public step(dt: number): void {
-    if (!this.firingProperty.value) {
-      return;
-    }
-    if (this.eventCountProperty.value >= COMPTON.MAX_EVENTS) {
-      this.firingProperty.value = false;
+    // Firing pauses while another graph hides the detector and the controls that would stop it.
+    if (!this.firingProperty.value || this.graphProperty.value !== "detector") {
       return;
     }
     // Cap dt so a tab returning from the background does not fire thousands at once.
     this.pendingEvents += COMPTON.FIRE_RATE_PER_S * Math.min(dt, COMPTON.MAX_FRAME_DT);
-    const count = Math.floor(this.pendingEvents);
+    const count = Math.min(Math.floor(this.pendingEvents), COMPTON.MAX_EVENTS - this.eventCountProperty.value);
     if (count > 0) {
       this.pendingEvents -= count;
       this.firePhotons(count);
+    }
+    if (this.detectorFullProperty.value) {
+      this.firingProperty.value = false;
     }
   }
 }

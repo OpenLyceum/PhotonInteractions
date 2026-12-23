@@ -22,6 +22,7 @@ import { formatEnergy, formatSignificant } from "../../common/view/chartUtils.js
 import {
   createCheckbox,
   createNumberControl,
+  createPlayPauseButton,
   createPushButton,
   createRadioButtonGroup,
   createReadoutRow,
@@ -30,7 +31,14 @@ import {
 import { EquationNode } from "../../common/view/EquationNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PhotonInteractionsColors from "../../PhotonInteractionsColors.js";
-import { CONTROL_WIDTH, PAIR, PAIR_VIEW, PHYSICS, SCREEN_VIEW_MARGIN } from "../../PhotonInteractionsConstants.js";
+import {
+  CONTROL_WIDTH,
+  CONTROLS,
+  PAIR,
+  PAIR_VIEW,
+  PHYSICS,
+  SCREEN_VIEW_MARGIN,
+} from "../../PhotonInteractionsConstants.js";
 import type { PairProductionModel } from "../model/PairProductionModel.js";
 import { PAIR_REST_ENERGY_KEV, type PairEvent } from "../model/pairProduction.js";
 import { PairBudgetNode } from "./PairBudgetNode.js";
@@ -66,6 +74,10 @@ export class PairProductionScreenView extends ScreenView {
     const eventNode = new PairEventNode(model);
     eventNode.left = bounds.minX + SCREEN_VIEW_MARGIN;
     eventNode.top = bounds.minY + SCREEN_VIEW_MARGIN;
+
+    const playPauseButton = createPlayPauseButton(model.isPlayingProperty);
+    playPauseButton.right = eventNode.right - CONTROLS.PLAY_PAUSE_BUTTON_INSET;
+    playPauseButton.bottom = eventNode.bottom - CONTROLS.PLAY_PAUSE_BUTTON_INSET;
 
     const budget = new PairBudgetNode(model);
     budget.left = eventNode.left;
@@ -177,9 +189,9 @@ export class PairProductionScreenView extends ScreenView {
         maxTextWidth: PRESET_BUTTON_TEXT_WIDTH,
       });
     const presetButtons = [
-      preset(strings.presets.thresholdStringProperty, 1.03),
-      preset(strings.presets.problemStringProperty, 2.5),
-      preset(strings.presets.workedExampleStringProperty, 3),
+      preset(strings.presets.aboveThresholdStringProperty, PAIR.ABOVE_THRESHOLD_PRESET_MEV),
+      preset(strings.presets.problemStringProperty, PAIR.PROBLEM_PRESET_MEV),
+      preset(strings.presets.workedExampleStringProperty, PAIR.WORKED_EXAMPLE_PRESET_MEV),
     ];
     const photonPanel = new PhotonInteractionsPanel(
       new VBox({
@@ -273,13 +285,22 @@ export class PairProductionScreenView extends ScreenView {
 
     this.children = [
       eventNode,
+      playPauseButton,
       budget,
       readouts,
       equations,
       rightColumn,
       resetAllButton,
       new Node({
-        pdomOrder: [energyControl, ...presetButtons, surroundingsRadio, shareControl, fieldCheckbox, resetAllButton],
+        pdomOrder: [
+          energyControl,
+          ...presetButtons,
+          surroundingsRadio,
+          shareControl,
+          fieldCheckbox,
+          playPauseButton,
+          resetAllButton,
+        ],
       }),
     ];
   }

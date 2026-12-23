@@ -42,6 +42,7 @@ export type ComptonScreenViewOptions = ScreenViewOptions;
 
 const READOUT_WIDTH = TRIANGLE_WIDTH - 24;
 const PRESET_BUTTON_TEXT_WIDTH: number = COMPTON_VIEW.PRESET_BUTTON_TEXT_WIDTH;
+const NO_VALUE = "—";
 
 export class ComptonScreenView extends ScreenView {
   public constructor(
@@ -134,7 +135,10 @@ export class ComptonScreenView extends ScreenView {
           ),
           createReadoutRow(
             strings.recoilAngleStringProperty,
-            new DerivedProperty([model.recoilAngleProperty], (phi) => formatDegrees(phi)),
+            new DerivedProperty([model.recoilAngleProperty, model.recoilKineticProperty], (phi, kinetic) =>
+              // An electron that gains no energy has no direction.
+              kinetic > 0 ? formatDegrees(phi) : NO_VALUE,
+            ),
             PhotonInteractionsColors.electronColorProperty,
             READOUT_WIDTH,
           ),
@@ -157,6 +161,7 @@ export class ComptonScreenView extends ScreenView {
       model.firingProperty,
       strings.firePhotonsStringProperty,
       a11y.firePhotonsStringProperty,
+      new DerivedProperty([model.detectorFullProperty], (full) => !full),
     );
     fireCheckbox.accessibleHelpText = a11y.firePhotonsHelpStringProperty;
     const clearButton = createPushButton(strings.clearStringProperty, {
@@ -166,8 +171,14 @@ export class ComptonScreenView extends ScreenView {
       maxTextWidth: 80,
     });
     const eventsText = new Text(
-      new DerivedProperty([strings.eventsPatternStringProperty, model.eventCountProperty], (pattern, count) =>
-        StringUtils.fillIn(pattern, { count }),
+      new DerivedProperty(
+        [
+          strings.eventsPatternStringProperty,
+          strings.detectorFullPatternStringProperty,
+          model.eventCountProperty,
+          model.detectorFullProperty,
+        ],
+        (pattern, fullPattern, count, full) => StringUtils.fillIn(full ? fullPattern : pattern, { count }),
       ),
       { font: FONTS.READOUT, fill: PhotonInteractionsColors.textColorProperty, maxWidth: TRIANGLE_WIDTH },
     );
@@ -278,7 +289,10 @@ export class ComptonScreenView extends ScreenView {
       model.includeBoundProperty,
       strings.includeBoundStringProperty,
       a11y.includeBoundStringProperty,
+      // The other two graphs do not depend on it.
+      new DerivedProperty([model.graphProperty], (graph) => graph === "spectrometer"),
     );
+    boundCheckbox.accessibleHelpText = a11y.includeBoundHelpStringProperty;
     const scatteringPanel = new PhotonInteractionsPanel(
       new VBox({
         align: "left",

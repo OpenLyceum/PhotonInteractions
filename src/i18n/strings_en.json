@@ -34,6 +34,7 @@
     "firePhotons": "Fire photons",
     "clear": "Clear",
     "eventsPattern": "Photons detected: {{count}}",
+    "detectorFullPattern": "Detector full at {{count}} photons: press Clear",
     "detectorDragName": "Compton detector",
     "detectorDragTitle": "Move the detector",
     "detectorDragHelp": "Use Left and Right or A and D to change the detector angle. Hold Shift for smaller steps.",
@@ -114,7 +115,7 @@
     "photonHeading": "Photon",
     "energy": "Energy",
     "presets": {
-      "threshold": "1.022 MeV",
+      "aboveThreshold": "1.03 MeV",
       "problem": "2.50 MeV",
       "workedExample": "3.00 MeV"
     },
@@ -136,8 +137,8 @@
     "momentumTitle": "Momentum budget",
     "photonMomentum": "photon, E/c",
     "pairMomentum": "pair, at most",
-    "nucleusTakes": "The nucleus takes the difference.",
-    "nothingTakes": "Nothing is there to take the difference.",
+    "nucleusTakesPattern": "The nucleus takes at least {{least}} (here {{actual}}).",
+    "nothingTakesPattern": "Nothing is there to take the missing {{least}}.",
     "status": {
       "below": "Below threshold: no pair",
       "allowed": "A pair is produced",
@@ -150,11 +151,10 @@
     "positronSpeed": "Positron speed",
     "nucleusMomentum": "Nucleus recoil p",
     "nucleusKinetic": "Nucleus recoil K",
-    "shortfall": "Momentum shortfall",
+    "shortfall": "Minimum shortfall",
     "photonEnergy": "photon E",
     "restEnergyNeeded": "2mₑc² needed",
-    "pairEnergy": "pair",
-    "shortfallPattern": "{{message}} ({{shortfall}})"
+    "pairEnergy": "pair"
   },
   "annihilation": {
     "positronHeading": "Positron",
@@ -190,6 +190,7 @@
         "interactionHint": "Change the scattering angle and compare the scattered wavelength with the incident one."
       },
       "currentDetailsPattern": "A photon of energy {{energy}} and wavelength {{wavelength}} scatters through {{angle}}. Its wavelength grows by {{shift}} to {{scatteredWavelength}}, and its energy falls to {{scatteredEnergy}}. The electron recoils at {{recoilAngle}} from the beam with {{kinetic}} of kinetic energy.",
+      "noScatteringDetailsPattern": "A photon of energy {{energy}} and wavelength {{wavelength}} passes straight on, at {{angle}}. There is no scattering: its wavelength and energy do not change, and the electron does not recoil.",
       "controls": {
         "energy": "Incident photon energy",
         "energyHelp": "Sets the photon energy on a logarithmic scale from 1 electronvolt to 10 megaelectronvolts.",
@@ -197,6 +198,7 @@
         "angle": "Scattering angle",
         "angleHelp": "Angle between the incident and the scattered photon, from 0 to 180 degrees.",
         "includeBound": "Bound electrons too",
+        "includeBoundHelp": "Adds the unshifted line to the spectrometer graph. Available only while that graph is shown.",
         "graph": "Graph",
         "graphHelp": "Chooses the graph: wavelength shift against angle, a spectrometer at the chosen angle, or the energy spectrum of a detector.",
         "firePhotons": "Fire photons",
@@ -207,6 +209,8 @@
       "responses": {
         "firingStarted": "Firing photons into the detector to build the energy spectrum.",
         "firingStopped": "Stopped firing photons.",
+        "detectorFull": "The detector is full, so firing has stopped. Clear the spectrum to fire again.",
+        "noScatteringPattern": "Scattering angle {{angle}}: no scattering, no recoil.",
         "scatteringUpdatedPattern": "Scattering angle {{angle}}: wavelength shifts by {{shift}} to {{scatteredWavelength}}, scattered photon {{scatteredEnergy}}."
       }
     },
@@ -240,7 +244,7 @@
       "screenSummary": {
         "playArea": "The play area shows a photon arriving from the left, the electron and positron it may produce, and bars comparing the energy and the momentum before and after.",
         "controlArea": "The control area sets the photon energy, whether a nucleus is nearby, how the kinetic energy is shared between the electron and the positron, and whether a magnetic field curves their tracks.",
-        "interactionHint": "Lower the photon energy below 1.022 megaelectronvolts, then remove the nucleus."
+        "interactionHint": "Lower the photon energy below 1.022 megaelectronvolts. Then raise it again and remove the nucleus."
       },
       "currentDetailsPattern": "A photon of {{energy}}, {{surroundings}}. {{status}}.",
       "productsPattern": "The electron takes {{electronKinetic}} and the positron {{positronKinetic}} of kinetic energy. The nucleus takes {{nucleusMomentum}} of momentum and only {{nucleusKinetic}} of energy.",
@@ -265,6 +269,7 @@
         "interactionHint": "Start with the positron at rest, then give it kinetic energy and watch the photons stop being back to back."
       },
       "currentDetailsPattern": "A positron with {{kinetic}} of kinetic energy annihilates with an electron at rest. Photon 1 carries {{energy1}} at {{angle1}}, photon 2 carries {{energy2}} at {{angle2}}. The angle between them is {{opening}}.",
+      "onePhotonDetailsPattern": "A positron with {{kinetic}} of kinetic energy meets an electron at rest. A single photon would have to carry {{needed}} of momentum, but the pair brings only {{available}}. Single-photon annihilation is forbidden.",
       "controls": {
         "kinetic": "Positron kinetic energy",
         "kineticHelp": "Kinetic energy of the positron in megaelectronvolts. Zero is annihilation at rest.",
@@ -278,7 +283,11 @@
         "petShowTracer": "Show the tracer",
         "tracer": "Tracer",
         "tracerHelp": "Move the tracer inside the detector ring with the arrow keys or by dragging.",
-        "tracerValuePattern": "Tracer {{x}} centimetres right and {{y}} centimetres up from the centre of the ring."
+        "tracerValuePattern": "Tracer {{horizontal}} and {{vertical}} from the centre of the ring.",
+        "tracerLeftPattern": "{{distance}} centimetres left",
+        "tracerRightPattern": "{{distance}} centimetres right",
+        "tracerUpPattern": "{{distance}} centimetres up",
+        "tracerDownPattern": "{{distance}} centimetres down"
       },
       "responses": {
         "onePhotonForbidden": "Single-photon annihilation is forbidden: momentum cannot be conserved without a second photon.",

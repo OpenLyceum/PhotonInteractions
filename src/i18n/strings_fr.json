@@ -34,6 +34,7 @@
     "firePhotons": "Envoyer des photons",
     "clear": "Effacer",
     "eventsPattern": "Photons détectés : {{count}}",
+    "detectorFullPattern": "Détecteur plein à {{count}} photons : appuyez sur Effacer",
     "detectorDragName": "Détecteur Compton",
     "detectorDragTitle": "Déplacer le détecteur",
     "detectorDragHelp": "Utilisez Gauche et Droite ou A et D pour changer l’angle du détecteur. Maintenez Maj pour des pas plus petits.",
@@ -114,7 +115,7 @@
     "photonHeading": "Photon",
     "energy": "Énergie",
     "presets": {
-      "threshold": "1,022 MeV",
+      "aboveThreshold": "1,03 MeV",
       "problem": "2,50 MeV",
       "workedExample": "3,00 MeV"
     },
@@ -136,8 +137,8 @@
     "momentumTitle": "Bilan de quantité de mouvement",
     "photonMomentum": "photon, E/c",
     "pairMomentum": "paire, au plus",
-    "nucleusTakes": "Le noyau absorbe la différence.",
-    "nothingTakes": "Rien ne peut absorber la différence.",
+    "nucleusTakesPattern": "Le noyau absorbe au moins {{least}} (ici {{actual}}).",
+    "nothingTakesPattern": "Rien ne peut absorber les {{least}} manquants.",
     "status": {
       "below": "Sous le seuil : aucune paire",
       "allowed": "Une paire est créée",
@@ -150,11 +151,10 @@
     "positronSpeed": "Vitesse du positron",
     "nucleusMomentum": "p de recul du noyau",
     "nucleusKinetic": "K de recul du noyau",
-    "shortfall": "Déficit de quantité de mouvement",
+    "shortfall": "Déficit minimal",
     "photonEnergy": "E du photon",
     "restEnergyNeeded": "2mₑc² nécessaire",
-    "pairEnergy": "paire",
-    "shortfallPattern": "{{message}} ({{shortfall}})"
+    "pairEnergy": "paire"
   },
   "annihilation": {
     "positronHeading": "Positron",
@@ -190,6 +190,7 @@
         "interactionHint": "Changez l'angle de diffusion et comparez la longueur d'onde diffusée à la longueur d'onde incidente."
       },
       "currentDetailsPattern": "Un photon d'énergie {{energy}} et de longueur d'onde {{wavelength}} est diffusé sous un angle de {{angle}}. Sa longueur d'onde augmente de {{shift}} pour atteindre {{scatteredWavelength}}, et son énergie tombe à {{scatteredEnergy}}. L'électron recule à {{recoilAngle}} du faisceau avec une énergie cinétique de {{kinetic}}.",
+      "noScatteringDetailsPattern": "Un photon d'énergie {{energy}} et de longueur d'onde {{wavelength}} continue tout droit, à {{angle}}. Il n'y a pas de diffusion : sa longueur d'onde et son énergie ne changent pas, et l'électron ne recule pas.",
       "controls": {
         "energy": "Énergie du photon incident",
         "energyHelp": "Règle l'énergie du photon sur une échelle logarithmique, de 1 électronvolt à 10 mégaélectronvolts.",
@@ -197,6 +198,7 @@
         "angle": "Angle de diffusion",
         "angleHelp": "Angle entre le photon incident et le photon diffusé, de 0 à 180 degrés.",
         "includeBound": "Électrons liés aussi",
+        "includeBoundHelp": "Ajoute la raie non décalée au graphique du spectromètre. Disponible seulement quand ce graphique est affiché.",
         "graph": "Graphique",
         "graphHelp": "Choisit le graphique : le décalage en longueur d'onde selon l'angle, un spectromètre à l'angle choisi, ou le spectre d'énergie d'un détecteur.",
         "firePhotons": "Envoyer des photons",
@@ -207,6 +209,8 @@
       "responses": {
         "firingStarted": "Envoi de photons dans le détecteur pour construire le spectre d'énergie.",
         "firingStopped": "Envoi de photons arrêté.",
+        "detectorFull": "Le détecteur est plein, l'envoi de photons est donc arrêté. Effacez le spectre pour recommencer.",
+        "noScatteringPattern": "Angle de diffusion {{angle}} : ni diffusion, ni recul.",
         "scatteringUpdatedPattern": "Angle de diffusion {{angle}} : la longueur d'onde augmente de {{shift}} jusqu'à {{scatteredWavelength}}, photon diffusé à {{scatteredEnergy}}."
       }
     },
@@ -240,7 +244,7 @@
       "screenSummary": {
         "playArea": "La zone de jeu montre un photon qui arrive de la gauche, l'électron et le positron qu'il peut créer, et des barres qui comparent l'énergie et la quantité de mouvement avant et après.",
         "controlArea": "La zone de contrôle règle l'énergie du photon, la présence d'un noyau à proximité, le partage de l'énergie cinétique entre l'électron et le positron, et la présence d'un champ magnétique qui courbe leurs traces.",
-        "interactionHint": "Abaissez l'énergie du photon sous 1,022 mégaélectronvolt, puis retirez le noyau."
+        "interactionHint": "Abaissez l'énergie du photon sous 1,022 mégaélectronvolt. Augmentez-la ensuite de nouveau et retirez le noyau."
       },
       "currentDetailsPattern": "Un photon de {{energy}}, {{surroundings}}. {{status}}.",
       "productsPattern": "L'électron emporte {{electronKinetic}} et le positron {{positronKinetic}} d'énergie cinétique. Le noyau absorbe une quantité de mouvement de {{nucleusMomentum}} et seulement {{nucleusKinetic}} d'énergie.",
@@ -265,6 +269,7 @@
         "interactionHint": "Commencez avec le positron au repos, puis donnez-lui de l'énergie cinétique et observez que les photons ne sont plus dos à dos."
       },
       "currentDetailsPattern": "Un positron d'énergie cinétique {{kinetic}} s'annihile avec un électron au repos. Le photon 1 emporte {{energy1}} dans la direction {{angle1}}, le photon 2 emporte {{energy2}} dans la direction {{angle2}}. L'angle entre eux est de {{opening}}.",
+      "onePhotonDetailsPattern": "Un positron d'énergie cinétique {{kinetic}} rencontre un électron au repos. Un photon unique devrait emporter une quantité de mouvement de {{needed}}, mais la paire n'apporte que {{available}}. L'annihilation en un seul photon est interdite.",
       "controls": {
         "kinetic": "Énergie cinétique du positron",
         "kineticHelp": "Énergie cinétique du positron en mégaélectronvolts. Zéro correspond à l'annihilation au repos.",
@@ -278,7 +283,11 @@
         "petShowTracer": "Montrer le traceur",
         "tracer": "Traceur",
         "tracerHelp": "Déplacez le traceur dans l'anneau de détecteurs avec les flèches du clavier ou en le faisant glisser.",
-        "tracerValuePattern": "Traceur à {{x}} centimètres à droite et {{y}} centimètres au-dessus du centre de l'anneau."
+        "tracerValuePattern": "Traceur à {{horizontal}} et {{vertical}} du centre de l'anneau.",
+        "tracerLeftPattern": "{{distance}} centimètres à gauche",
+        "tracerRightPattern": "{{distance}} centimètres à droite",
+        "tracerUpPattern": "{{distance}} centimètres au-dessus",
+        "tracerDownPattern": "{{distance}} centimètres au-dessous"
       },
       "responses": {
         "onePhotonForbidden": "L'annihilation en un seul photon est interdite : la quantité de mouvement ne peut pas être conservée sans un second photon.",

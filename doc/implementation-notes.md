@@ -76,11 +76,18 @@ src/
   and the equation in the middle column.
 - Wiggles are relative, not absolute: an incident photon is always drawn with the same wiggle and
   the scattered one scaled by λ′/λ. Nine decades of wavelength cannot be drawn to one scale.
-- The X-ray spectrum's horizontal axis depends on the anode only, never on the voltage, so that
-  raising the voltage visibly moves the cutoff past stationary lines.
+- The X-ray spectrum's horizontal axes are fixed (0–300 pm and 0–160 keV) for every anode and
+  voltage, so that raising the voltage visibly moves the cutoff past stationary lines, and the
+  cutoff is on the chart over the whole voltage range.
 - The pair-production bars use one scale for energy (keV) and momentum (keV/c). The momentum gap
   is drawn at least 2 px wide so that it never disappears at high energy, where it is real but
-  small; the number beside it is exact.
+  small; the number beside it is exact. That gap is the least the nucleus can take. The event drawn
+  has the pair leaving at an angle, so its nucleus takes more; the caption gives both numbers.
+- The two pictures that move by themselves (the pair event, the tube's electrons) each have a
+  play/pause button, backed by `isPlayingProperty` in the screen's model.
+- Firing at the Compton detector pauses while another graph is shown, because the controls that
+  would stop it are hidden with the detector graph. At `COMPTON.MAX_EVENTS` it stops, and the
+  checkbox stays disabled until the spectrum is cleared.
 
 ## Accessibility
 
@@ -101,6 +108,8 @@ value through `pdomCreateAriaValueText`.
 - **Unit & leak tests (`npm test`).** Vitest (`happy-dom`, `--expose-gc`) covers pure physics and
   models (`tests/compton.test.ts`, `tests/xraySpectrum.test.ts`, `tests/pairProduction.test.ts`,
   `tests/annihilation.test.ts`, `tests/models.test.ts`) plus `tests/memory-leak.test.ts`
-  (`PhotonArrowNode`, `EquationNode`).
+  (`PhotonArrowNode`, `EquationNode`). `tests/views.test.ts` checks what the views show against the
+  models (captions, summaries, chart positions, enabled controls) and `tests/chartUtils.test.ts`
+  the number formatting.
 - **Browser tests (`npm run test:browser`).** Playwright runs `tests/browser/compton-keyboard.spec.ts`
-  for keyboard detector interaction.
+  and `tests/browser/pet-tracer.spec.ts` for the names and keyboard dragging of the two handles.

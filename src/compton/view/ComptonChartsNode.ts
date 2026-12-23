@@ -251,6 +251,8 @@ export class ComptonChartsNode extends Node {
       peakLabel.right = Math.min(WIDTH - COMPTON_VIEW.PHOTOPEAK_LABEL_RIGHT_GAP, peakLine.x + peakLabel.width / 2);
       peakLabel.top = COMPTON_VIEW.SPECTROMETER_LABEL_TOP;
       edgeLabel.right = Math.min(peakLabel.left - COMPTON_VIEW.EDGE_LABEL_RIGHT_GAP, edgeLine.x + edgeLabel.width / 2);
+      // At low energy the edge is close to zero, and the label must not cover the vertical axis.
+      edgeLabel.left = Math.max(COMPTON_VIEW.EDGE_LABEL_MIN_LEFT, edgeLabel.left);
       edgeLabel.top = COMPTON_VIEW.SPECTROMETER_LABEL_TOP;
     };
     model.histogramChangedEmitter.addListener(updateDetector);

@@ -132,6 +132,13 @@ export const XRAY = {
   LINE_RELATIVE_SIGMA: 0.006,
   /** Curve samples across the chart. */
   SPECTRUM_SAMPLES: 600,
+  /**
+   * Right-hand ends of the spectrum's two axes, the same for every anode and voltage, so that only
+   * the cutoff moves with the voltage. Both hold the cutoff over the whole range of the voltage
+   * control: 248 pm at 5 kV and 150 keV at 150 kV.
+   */
+  WAVELENGTH_AXIS_MAX_PM: 300,
+  ENERGY_AXIS_MAX_KEV: 160,
 
   /** Gaussian line cutoff in standard deviations. */
   LINE_SIGMA_CUTOFF: 6,
@@ -140,9 +147,14 @@ export const XRAY = {
 // ── Pair-production screen ────────────────────────────────────────────────────
 
 export const PAIR = {
-  ENERGY_MIN_MEV: 0,
+  /** Above zero: there is no photon of zero energy to draw. */
+  ENERGY_MIN_MEV: 0.1,
   ENERGY_MAX_MEV: 10,
   ENERGY_DEFAULT_MEV: 3,
+  /** What the preset buttons set, MeV. The first is the lowest two-decimal value above threshold. */
+  ABOVE_THRESHOLD_PRESET_MEV: 1.03,
+  PROBLEM_PRESET_MEV: 2.5,
+  WORKED_EXAMPLE_PRESET_MEV: 3,
   /** Fraction of the available kinetic energy the electron takes. */
   SHARE_MIN: 0.05,
   SHARE_MAX: 0.95,
@@ -192,6 +204,8 @@ export const CHART = {
   AXIS_LABEL_TOP_OFFSET: 20,
   RIGHT_AXIS_INSET: -32,
   DEFAULT_DIGITS: 3,
+  /** Nonzero readouts smaller than this are written as a × 10ⁿ. */
+  SCIENTIFIC_BELOW: 1e-3,
 } as const;
 
 /** Shared control-helper layout (px); factors are dimensionless. */
@@ -207,6 +221,8 @@ export const CONTROLS = {
   NARROW_NUMBER_CONTROL_Y_SPACING: 6,
   NUMBER_CONTROL_TRACK_HEIGHT: 4,
   RADIO_BUTTON_SPACING: 7,
+  PLAY_PAUSE_BUTTON_RADIUS: 14,
+  PLAY_PAUSE_BUTTON_INSET: 8,
 } as const;
 
 /** Preferences panel typography and spacing. */
@@ -262,6 +278,7 @@ export const COMPTON_VIEW = {
   SHIFTED_LABEL_TOP_COLLIDE: 16,
   PHOTOPEAK_LABEL_RIGHT_GAP: 3,
   EDGE_LABEL_RIGHT_GAP: 6,
+  EDGE_LABEL_MIN_LEFT: 4,
   CHART_WIDTH: 330,
   CHART_HEIGHT: 168,
   CHART_SAMPLES: 180,
@@ -402,7 +419,7 @@ export const XRAY_VIEW = {
   LIMIT_LINE_DASH: 5,
   LIMIT_LINE_GAP: 4,
   LIMIT_LINE_RIGHT_INSET: 3,
-  LIMIT_LABEL_LEFT_GAP: 6,
+  LIMIT_LABEL_GAP: 6,
   LIMIT_LABEL_BOTTOM_GAP: 6,
   LINE_LABEL_BOTTOM: 11,
   SPECTRUM_TITLE_WIDTH_PAD: 40,
@@ -523,6 +540,9 @@ export const PAIR_VIEW = {
   FIELD_SYMBOL_LEFT: 10,
   FIELD_SYMBOL_CENTER_NUDGE: 40,
   TRACK_LINE_WIDTH: 2.5,
+  /** How near the frame's sides a particle label may come, and its top (below the title row). */
+  TRACK_LABEL_SIDE_INSET: 8,
+  TRACK_LABEL_TOP_INSET: 28,
   EVENT_CLIP_CORNER_X: 6,
   EVENT_CLIP_CORNER_Y: 6,
   SPEED_DIGITS: 3,
@@ -567,9 +587,9 @@ export const ANNIHILATION_VIEW = {
   BAR_LABEL_RIGHT_GAP: 6,
   VERDICT_WIDTH_INSET: 28,
   ONE_PHOTON_WIDTH_INSET: 20,
-  ELECTRON_LABEL_RIGHT_GAP: 4,
-  ELECTRON_LABEL_TOP_GAP: 12,
-  POSITRON_LABEL_CENTER_NUDGE: 6,
+  /** Distance from the vertex to a particle's label, and the label's angle from the axis (radians). */
+  PARTICLE_LABEL_DISTANCE: 32,
+  PARTICLE_LABEL_ANGLE: 0.61,
   POSITRON_LABEL_BOTTOM_GAP: 10,
   BAR_VALUE_LEFT_GAP: 5,
   EVENT_WIDTH: 420,

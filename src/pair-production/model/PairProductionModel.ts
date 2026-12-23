@@ -45,6 +45,9 @@ export class PairProductionModel implements TModel {
 
   public readonly fieldOnProperty: BooleanProperty;
 
+  /** Whether the event is being replayed; false holds the picture still. */
+  public readonly isPlayingProperty: BooleanProperty;
+
   /** Animation phase, 0 … 1, repeating. */
   public readonly phaseProperty: NumberProperty;
 
@@ -73,6 +76,7 @@ export class PairProductionModel implements TModel {
       range: new Range(100 * PAIR.SHARE_MIN, 100 * PAIR.SHARE_MAX),
     });
     this.fieldOnProperty = new BooleanProperty(false);
+    this.isPlayingProperty = new BooleanProperty(true);
     this.phaseProperty = new NumberProperty(0);
 
     this.energyProperty = new DerivedProperty([this.energyMeVProperty], (energy) => 1000 * energy);
@@ -107,10 +111,14 @@ export class PairProductionModel implements TModel {
     this.surroundingsProperty.reset();
     this.sharePercentProperty.reset();
     this.fieldOnProperty.reset();
+    this.isPlayingProperty.reset();
     this.phaseProperty.reset();
   }
 
   public step(dt: number): void {
+    if (!this.isPlayingProperty.value) {
+      return;
+    }
     this.phaseProperty.value = (this.phaseProperty.value + dt / PAIR.EVENT_PERIOD_S) % 1;
   }
 }

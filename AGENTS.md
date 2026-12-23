@@ -13,7 +13,7 @@ not a port. Forked from `SceneryStackTemplate` on 9 Nov 2026. Four screens:
 |---|---|---|
 | Compton | `src/compton/` | Photon on an electron at rest; draggable detector sets θ; momentum triangle; graphs of shift against angle, Compton's spectrometer (shifted and unshifted peaks), and a detector spectrum (Klein–Nishina continuum, Compton edge, photopeak) filled by firing photons |
 | X-Ray Tube | `src/xray-tube/` | Voltage, current and five anodes; Kramers continuum with the Duane–Hunt cutoff; characteristic K (and tungsten L) lines that switch on at their edges; wavelength or energy axis; inner-shell diagram; Moseley plot |
-| Pair Production | `src/pair-production/` | Photon up to 10 MeV near lead, carbon or nothing; replayed event with optional magnetic field; energy and momentum budget bars; nucleus recoil solved exactly |
+| Pair Production | `src/pair-production/` | Photon up to 10 MeV near lead, carbon or nothing; replayed event (can be paused) with optional magnetic field; energy and momentum budget bars; nucleus recoil solved exactly |
 | Annihilation | `src/annihilation/` | Positron (at rest or in flight) on an electron at rest; two photons from a CM-frame boost; single-photon momentum check; PET ring with lines of response and a draggable, hideable tracer |
 
 Physics, data and references: [`doc/model.md`](doc/model.md). Architecture and decisions:
@@ -49,7 +49,7 @@ Physics, data and references: [`doc/model.md`](doc/model.md). Architecture and d
 | `src/common/model/fourMomentum.ts` | `FourMomentum` (E, px, py; boost along x; invariant mass) and E ↔ λ ↔ f conversions |
 | `src/compton/model/compton.ts` | Shift, E′(θ), recoil, Compton edge, Klein–Nishina dσ/dΩ and dσ/dT, angle sampler, spectrometer and detector spectra |
 | `src/xray-tube/model/xraySpectrum.ts` | Duane–Hunt limit, Kramers continuum, line strengths, the spectrum per wavelength and per energy, Moseley's law |
-| `src/xray-tube/model/xrayTargets.ts` | Anode table: Z, line energies, absorption edges (X-Ray Data Booklet), axis ranges |
+| `src/xray-tube/model/xrayTargets.ts` | Anode table: Z, line energies, absorption edges (X-Ray Data Booklet) |
 | `src/pair-production/model/pairProduction.ts` | Threshold, the self-consistent pair-plus-nucleus event, maximum pair momentum, track radius |
 | `src/annihilation/model/annihilation.ts` | Two-photon final state by boosting from the CM frame; single-photon deficit |
 | `src/annihilation/model/petRing.ts` | Detector geometry and lines of response |

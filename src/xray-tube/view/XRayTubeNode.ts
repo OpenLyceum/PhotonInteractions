@@ -210,7 +210,8 @@ export class XRayTubeNode extends Node {
       XRAY_VIEW.TUBE_CLIP_CORNER_X,
       XRAY_VIEW.TUBE_CLIP_CORNER_Y,
     );
-    this.step(0);
+    // Keeps the number of electrons right while the picture is paused.
+    model.currentProperty.link(() => this.step(0));
   }
 
   /** Advances the electrons. Called every frame by the screen view. */

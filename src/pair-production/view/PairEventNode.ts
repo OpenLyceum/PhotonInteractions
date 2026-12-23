@@ -12,7 +12,7 @@
  */
 
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
-import { Vector2 } from "scenerystack/dot";
+import { Bounds2, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Circle, Node, Path, Rectangle, Text } from "scenerystack/scenery";
 import type { FourMomentum } from "../../common/model/fourMomentum.js";
@@ -35,6 +35,13 @@ const STRAIGHT_TRACK_LENGTH: number = PAIR_VIEW.STRAIGHT_TRACK_LENGTH;
 const MAX_TRACK_LENGTH: number = PAIR_VIEW.MAX_TRACK_LENGTH;
 const TRACK_STEP: number = PAIR_VIEW.TRACK_STEP;
 const PHOTON_WIGGLE_PX: number = PAIR_VIEW.PHOTON_WIGGLE_PX;
+/** Where the particle labels may go: inside the frame, clear of the title row. */
+const LABEL_BOUNDS = new Bounds2(
+  PAIR_VIEW.TRACK_LABEL_SIDE_INSET,
+  PAIR_VIEW.TRACK_LABEL_TOP_INSET,
+  EVENT_WIDTH - PAIR_VIEW.TRACK_LABEL_SIDE_INSET,
+  EVENT_HEIGHT - PAIR_VIEW.TRACK_LABEL_SIDE_INSET,
+);
 
 /**
  * A track leaving the vertex at `angle` (radians, counter-clockwise on screen being
@@ -191,6 +198,8 @@ export class PairEventNode extends Node {
           } else {
             label.center = VERTEX.plus(Vector2.createPolar(70, angle + sense * 0.3));
           }
+          // A fast particle's track leaves the frame; its label stays inside.
+          label.center = LABEL_BOUNDS.eroded(Math.max(label.width, label.height) / 2).closestPointTo(label.center);
         };
         // B out of the screen: the positron (below the axis) curls further down, the electron up.
         draw(electronTrack, electronLabel, event.electron, -1);

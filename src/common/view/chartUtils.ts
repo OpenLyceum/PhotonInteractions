@@ -49,17 +49,28 @@ export const formatTickValue = (value: number, decimalPlaces: number): string =>
   if (!Number.isFinite(value)) {
     return "—";
   }
-  // -0 formats as "-0", which reads as an error rather than as zero.
-  return toFixed(value === 0 ? 0 : value, decimalPlaces);
+  const text = toFixed(value, decimalPlaces);
+  // Zero, or a small negative number that rounds to it, must not read "-0".
+  return Number(text) === 0 ? toFixed(0, decimalPlaces) : text;
 };
 
+const SUPERSCRIPT_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+const toSuperscript = (exponent: number): string =>
+  (exponent < 0 ? "⁻" : "") +
+  Array.from(String(Math.abs(exponent)), (digit) => SUPERSCRIPT_DIGITS[Number(digit)]).join("");
+
 /**
- * Format to `digits` significant figures, dropping trailing zeros. Used for γ,
- * which spans 1 to several thousand.
+ * Format to `digits` significant figures, dropping trailing zeros. Values too
+ * small to read as a decimal are written as a × 10ⁿ.
  */
 export const formatSignificant = (value: number, digits: number = CHART.DEFAULT_DIGITS): string => {
   if (!Number.isFinite(value)) {
     return "—";
+  }
+  if (value !== 0 && Math.abs(value) < CHART.SCIENTIFIC_BELOW) {
+    const [mantissa, exponent] = value.toExponential(digits - 1).split("e");
+    return `${Number(mantissa)} × 10${toSuperscript(Number(exponent))}`;
   }
   return String(Number(value.toPrecision(digits)));
 };

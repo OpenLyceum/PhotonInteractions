@@ -22,6 +22,7 @@ import { formatEnergy, formatSignificant, formatWavelength } from "../../common/
 import {
   createCheckbox,
   createNumberControl,
+  createPlayPauseButton,
   createPushButton,
   createRadioButtonGroup,
   createReadoutRow,
@@ -30,7 +31,7 @@ import {
 import { EquationNode } from "../../common/view/EquationNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PhotonInteractionsColors from "../../PhotonInteractionsColors.js";
-import { CONTROL_WIDTH, SCREEN_VIEW_MARGIN, XRAY, XRAY_VIEW } from "../../PhotonInteractionsConstants.js";
+import { CONTROL_WIDTH, CONTROLS, SCREEN_VIEW_MARGIN, XRAY, XRAY_VIEW } from "../../PhotonInteractionsConstants.js";
 import type { XRayTubeModel } from "../model/XRayTubeModel.js";
 import { XRAY_TARGETS, type XRayTargetId } from "../model/xrayTargets.js";
 import { MoseleyChartNode } from "./MoseleyChartNode.js";
@@ -46,6 +47,7 @@ const PRESET_BUTTON_TEXT_WIDTH: number = XRAY_VIEW.PRESET_BUTTON_TEXT_WIDTH;
 
 export class XRayTubeScreenView extends ScreenView {
   private readonly tube: XRayTubeNode;
+  private readonly isPlayingProperty: TReadOnlyProperty<boolean>;
 
   public constructor(
     model: XRayTubeModel,
@@ -57,6 +59,7 @@ export class XRayTubeScreenView extends ScreenView {
       providedOptions,
     );
     super(options);
+    this.isPlayingProperty = model.isPlayingProperty;
 
     const bounds = this.layoutBounds;
     const sm = StringManager.getInstance();
@@ -68,6 +71,11 @@ export class XRayTubeScreenView extends ScreenView {
     this.tube = new XRayTubeNode(model);
     this.tube.left = bounds.minX + SCREEN_VIEW_MARGIN;
     this.tube.top = bounds.minY + SCREEN_VIEW_MARGIN;
+
+    // Bottom left: the X-rays leave towards the bottom right.
+    const playPauseButton = createPlayPauseButton(model.isPlayingProperty);
+    playPauseButton.left = this.tube.left + CONTROLS.PLAY_PAUSE_BUTTON_INSET;
+    playPauseButton.bottom = this.tube.bottom - CONTROLS.PLAY_PAUSE_BUTTON_INSET;
 
     const spectrum = new XRaySpectrumChartNode(model);
     spectrum.left = this.tube.left + XRAY_VIEW.CONTENT_LEFT_INSET;
@@ -273,6 +281,7 @@ export class XRayTubeScreenView extends ScreenView {
 
     this.children = [
       this.tube,
+      playPauseButton,
       spectrum,
       shells,
       readouts,
@@ -288,14 +297,17 @@ export class XRayTubeScreenView extends ScreenView {
           anodeRadio,
           axisRadio,
           moseleyCheckbox,
+          playPauseButton,
           resetAllButton,
         ],
       }),
     ];
   }
 
-  /** Moves the electrons across the tube. */
+  /** Moves the electrons across the tube, unless paused. */
   public override step(dt: number): void {
-    this.tube.step(dt);
+    if (this.isPlayingProperty.value) {
+      this.tube.step(dt);
+    }
   }
 }

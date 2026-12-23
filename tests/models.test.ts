@@ -5,7 +5,7 @@ import { Vector2 } from "scenerystack/dot";
 import { describe, expect, it } from "vitest";
 import { AnnihilationModel } from "../src/annihilation/model/AnnihilationModel.js";
 import { ComptonModel } from "../src/compton/model/ComptonModel.js";
-import { ANNIHILATION, COMPTON } from "../src/PhotonInteractionsConstants.js";
+import { ANNIHILATION, COMPTON, PAIR, XRAY } from "../src/PhotonInteractionsConstants.js";
 import { PairProductionModel } from "../src/pair-production/model/PairProductionModel.js";
 import { XRayTubeModel } from "../src/xray-tube/model/XRayTubeModel.js";
 
@@ -59,11 +59,40 @@ describe("ComptonModel", () => {
 
   it("fires photons only while firing is on", () => {
     const model = new ComptonModel();
+    model.graphProperty.value = "detector";
     model.step(0.05);
     expect(model.eventCountProperty.value).toBe(0);
     model.firingProperty.value = true;
     model.step(0.05);
     expect(model.eventCountProperty.value).toBe(Math.floor(COMPTON.FIRE_RATE_PER_S * 0.05));
+  });
+
+  it("pauses firing while another graph is shown", () => {
+    const model = new ComptonModel();
+    model.graphProperty.value = "detector";
+    model.firingProperty.value = true;
+    model.step(0.05);
+    const count = model.eventCountProperty.value;
+    model.graphProperty.value = "shift";
+    model.step(0.05);
+    expect(model.eventCountProperty.value).toBe(count);
+    model.graphProperty.value = "detector";
+    model.step(0.05);
+    expect(model.eventCountProperty.value).toBeGreaterThan(count);
+  });
+
+  it("stops exactly at MAX_EVENTS and can fire again once cleared", () => {
+    const model = new ComptonModel();
+    model.graphProperty.value = "detector";
+    model.firePhotons(COMPTON.MAX_EVENTS - 1);
+    expect(model.detectorFullProperty.value).toBe(false);
+    model.firingProperty.value = true;
+    model.step(0.05);
+    expect(model.eventCountProperty.value).toBe(COMPTON.MAX_EVENTS);
+    expect(model.detectorFullProperty.value).toBe(true);
+    expect(model.firingProperty.value).toBe(false);
+    model.clearHistogram();
+    expect(model.detectorFullProperty.value).toBe(false);
   });
 });
 
@@ -88,6 +117,22 @@ describe("XRayTubeModel", () => {
     expect(model.excitedLinesProperty.value).toHaveLength(0);
     model.voltageProperty.value = 9;
     expect(model.excitedLinesProperty.value).toHaveLength(2);
+  });
+
+  it("restores every control on reset", () => {
+    const model = new XRayTubeModel();
+    model.setExample(20, "copper");
+    model.currentProperty.value = 9;
+    model.axisProperty.value = "energy";
+    model.showMoseleyProperty.value = true;
+    model.isPlayingProperty.value = false;
+    model.reset();
+    expect(model.voltageProperty.value).toBe(XRAY.VOLTAGE_DEFAULT_KV);
+    expect(model.targetIdProperty.value).toBe("tungsten");
+    expect(model.currentProperty.value).toBe(XRAY.CURRENT_DEFAULT_MA);
+    expect(model.axisProperty.value).toBe("wavelength");
+    expect(model.showMoseleyProperty.value).toBe(false);
+    expect(model.isPlayingProperty.value).toBe(true);
   });
 });
 
@@ -134,6 +179,33 @@ describe("PairProductionModel", () => {
       expect(model.phaseProperty.value).toBeGreaterThanOrEqual(0);
       expect(model.phaseProperty.value).toBeLessThan(1);
     }
+  });
+
+  it("holds the event still while paused", () => {
+    const model = new PairProductionModel();
+    model.step(0.5);
+    const phase = model.phaseProperty.value;
+    expect(phase).toBeGreaterThan(0);
+    model.isPlayingProperty.value = false;
+    model.step(0.5);
+    expect(model.phaseProperty.value).toBe(phase);
+  });
+
+  it("restores every control on reset", () => {
+    const model = new PairProductionModel();
+    model.energyMeVProperty.value = 7;
+    model.surroundingsProperty.value = "vacuum";
+    model.sharePercentProperty.value = 20;
+    model.fieldOnProperty.value = true;
+    model.step(0.5);
+    model.isPlayingProperty.value = false;
+    model.reset();
+    expect(model.energyMeVProperty.value).toBe(PAIR.ENERGY_DEFAULT_MEV);
+    expect(model.surroundingsProperty.value).toBe("lead");
+    expect(model.sharePercentProperty.value).toBe(100 * PAIR.SHARE_DEFAULT);
+    expect(model.fieldOnProperty.value).toBe(false);
+    expect(model.isPlayingProperty.value).toBe(true);
+    expect(model.phaseProperty.value).toBe(0);
   });
 });
 

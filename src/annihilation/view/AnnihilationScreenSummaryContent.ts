@@ -2,7 +2,8 @@
  * AnnihilationScreenSummaryContent.ts
  *
  * Screen summary for the Annihilation screen. "Current details" gives the
- * positron's kinetic energy and each photon's energy and direction.
+ * positron's kinetic energy and each photon's energy and direction, or, with "try a
+ * single photon" on, the momentum that photon would need and what the pair has.
  */
 
 import { DerivedProperty } from "scenerystack/axon";
@@ -23,16 +24,22 @@ export class AnnihilationScreenSummaryContent extends ScreenSummaryContent {
         model.kineticProperty,
         model.photonsProperty,
         model.openingAngleProperty,
+        model.onePhotonProperty,
+        model.totalProperty,
         a11y.currentDetailsPatternStringProperty,
+        a11y.onePhotonDetailsPatternStringProperty,
       ],
-      (kinetic, [first, second], opening, pattern) =>
-        StringUtils.fillIn(pattern, {
+      (kinetic, [first, second], opening, onePhoton, total, pattern, onePhotonPattern) =>
+        StringUtils.fillIn(onePhoton ? onePhotonPattern : pattern, {
           kinetic: formatEnergy(kinetic, ANNIHILATION_VIEW.SUMMARY_KINETIC_DIGITS),
           energy1: formatEnergy(first.energy, ANNIHILATION_VIEW.SUMMARY_PHOTON_DIGITS),
           angle1: formatDegrees(first.angle, 0),
           energy2: formatEnergy(second.energy, ANNIHILATION_VIEW.SUMMARY_PHOTON_DIGITS),
           angle2: formatDegrees(second.angle, 0),
           opening: formatDegrees(opening, 0),
+          // One photon would carry the pair's whole energy, and so momentum E/c.
+          needed: formatEnergy(total.energy, ANNIHILATION_VIEW.EVENT_ENERGY_DIGITS, "/c"),
+          available: formatEnergy(total.px, ANNIHILATION_VIEW.EVENT_PX_DIGITS, "/c"),
         }),
     );
 

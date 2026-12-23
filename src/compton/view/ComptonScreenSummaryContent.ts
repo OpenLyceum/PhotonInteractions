@@ -5,7 +5,7 @@
  * photon, the scattering angle, the shift, and what the electron carries off.
  */
 
-import { DerivedProperty } from "scenerystack/axon";
+import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { Utterance } from "scenerystack/utterance-queue";
@@ -18,6 +18,11 @@ export class ComptonScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: ComptonModel) {
     const a11y = StringManager.getInstance().getComptonA11yStrings();
 
+    // At θ = 0 nothing is scattered: there is no recoil to give a direction for.
+    const scatters = (): boolean => model.recoilKineticProperty.value > 0;
+    const detailsPatternProperty = (): TReadOnlyProperty<string> =>
+      scatters() ? a11y.currentDetailsPatternStringProperty : a11y.noScatteringDetailsPatternStringProperty;
+
     const currentDetailsProperty = DerivedProperty.deriveAny(
       [
         model.energyProperty,
@@ -26,9 +31,10 @@ export class ComptonScreenSummaryContent extends ScreenSummaryContent {
         model.recoilKineticProperty,
         model.recoilAngleProperty,
         a11y.currentDetailsPatternStringProperty,
+        a11y.noScatteringDetailsPatternStringProperty,
       ],
       () =>
-        StringUtils.fillIn(a11y.currentDetailsPatternStringProperty.value, {
+        StringUtils.fillIn(detailsPatternProperty().value, {
           energy: formatEnergy(model.energyProperty.value, COMPTON_VIEW.SUMMARY_ENERGY_DIGITS),
           wavelength: formatWavelength(model.wavelengthProperty.value, COMPTON_VIEW.SUMMARY_WAVELENGTH_DIGITS),
           angle: formatDegrees(model.thetaProperty.value, 0),
@@ -54,22 +60,30 @@ export class ComptonScreenSummaryContent extends ScreenSummaryContent {
     const onFiringChange = (firing: boolean): void => {
       firingUtterance.alert = firing
         ? a11y.responses.firingStartedStringProperty
-        : a11y.responses.firingStoppedStringProperty;
+        : model.detectorFullProperty.value
+          ? a11y.responses.detectorFullStringProperty
+          : a11y.responses.firingStoppedStringProperty;
       this.addAccessibleContextResponse(firingUtterance);
     };
     model.firingProperty.lazyLink(onFiringChange);
 
     const scatteringUtterance = new Utterance();
     const onThetaChange = (): void => {
-      scatteringUtterance.alert = StringUtils.fillIn(a11y.responses.scatteringUpdatedPatternStringProperty.value, {
-        angle: formatDegrees(model.thetaProperty.value, 0),
-        shift: formatWavelength(model.shiftProperty.value, COMPTON_VIEW.SUMMARY_SHIFT_DIGITS),
-        scatteredWavelength: formatWavelength(
-          model.scatteredWavelengthProperty.value,
-          COMPTON_VIEW.SUMMARY_WAVELENGTH_DIGITS,
-        ),
-        scatteredEnergy: formatEnergy(model.scatteredEnergyProperty.value, COMPTON_VIEW.SUMMARY_ENERGY_DIGITS),
-      });
+      scatteringUtterance.alert = StringUtils.fillIn(
+        (scatters()
+          ? a11y.responses.scatteringUpdatedPatternStringProperty
+          : a11y.responses.noScatteringPatternStringProperty
+        ).value,
+        {
+          angle: formatDegrees(model.thetaProperty.value, 0),
+          shift: formatWavelength(model.shiftProperty.value, COMPTON_VIEW.SUMMARY_SHIFT_DIGITS),
+          scatteredWavelength: formatWavelength(
+            model.scatteredWavelengthProperty.value,
+            COMPTON_VIEW.SUMMARY_WAVELENGTH_DIGITS,
+          ),
+          scatteredEnergy: formatEnergy(model.scatteredEnergyProperty.value, COMPTON_VIEW.SUMMARY_ENERGY_DIGITS),
+        },
+      );
       this.addAccessibleContextResponse(scatteringUtterance);
     };
     model.thetaProperty.lazyLink(onThetaChange);

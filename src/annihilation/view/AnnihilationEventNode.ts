@@ -34,6 +34,8 @@ const PHOTON_LENGTH_RANGE: number = ANNIHILATION_VIEW.PHOTON_LENGTH_RANGE;
 const REST_WIGGLE_PX: number = ANNIHILATION_VIEW.REST_WIGGLE_PX;
 const POSITRON_MIN_LENGTH: number = ANNIHILATION_VIEW.POSITRON_MIN_LENGTH;
 const POSITRON_LENGTH_RANGE: number = ANNIHILATION_VIEW.POSITRON_LENGTH_RANGE;
+const LABEL_DISTANCE: number = ANNIHILATION_VIEW.PARTICLE_LABEL_DISTANCE;
+const LABEL_ANGLE: number = ANNIHILATION_VIEW.PARTICLE_LABEL_ANGLE;
 const BAR_LEFT: number = ANNIHILATION_VIEW.BAR_LEFT;
 const BAR_WIDTH: number = ANNIHILATION_VIEW.BAR_WIDTH;
 const BAR_HEIGHT: number = ANNIHILATION_VIEW.BAR_HEIGHT;
@@ -154,12 +156,21 @@ export class AnnihilationEventNode extends Node {
         positron.visible = atRest;
         electron.center = atRest ? VERTEX.plusXY(ANNIHILATION_VIEW.ELECTRON_X_OFFSET, 0) : VERTEX;
         positron.center = VERTEX.plusXY(ANNIHILATION_VIEW.POSITRON_X_OFFSET, 0);
-        electronLabel.right = electron.centerX - ANNIHILATION_VIEW.ELECTRON_LABEL_RIGHT_GAP;
-        electronLabel.top = VERTEX.y + ANNIHILATION_VIEW.ELECTRON_LABEL_TOP_GAP;
         if (atRest) {
-          positronLabel.centerX = positron.centerX - ANNIHILATION_VIEW.POSITRON_LABEL_CENTER_NUDGE;
-          positronLabel.bottom = VERTEX.y - ANNIHILATION_VIEW.POSITRON_LABEL_BOTTOM_GAP;
+          // Electron on the right, positron on the left. The photons share one line; the labels go on
+          // the diagonal farther from it. (Photon 1 straight up counts as leaning right.)
+          const below = first.px > -1e-6 ? 1 : -1;
+          const labelX = LABEL_DISTANCE * Math.cos(LABEL_ANGLE);
+          const labelY = LABEL_DISTANCE * Math.sin(LABEL_ANGLE);
+          electronLabel.center = VERTEX.plusXY(labelX, below * labelY);
+          positronLabel.center = VERTEX.plusXY(-labelX, -below * labelY);
         } else {
+          // Below the vertex, on the side photon 2 does not take. (Photon 1 always leaves above the axis.)
+          const side = second.px >= 0 ? -1 : 1;
+          electronLabel.center = VERTEX.plusXY(
+            side * LABEL_DISTANCE * Math.sin(LABEL_ANGLE),
+            LABEL_DISTANCE * Math.cos(LABEL_ANGLE),
+          );
           const length =
             POSITRON_MIN_LENGTH + (POSITRON_LENGTH_RANGE * kinetic) / (1000 * ANNIHILATION.KINETIC_MAX_MEV);
           positronArrow.setTailAndTip(VERTEX.x - 12 - length, VERTEX.y, VERTEX.x - 12, VERTEX.y);

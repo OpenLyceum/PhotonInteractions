@@ -34,6 +34,7 @@
     "firePhotons": "Lanzar fotones",
     "clear": "Borrar",
     "eventsPattern": "Fotones detectados: {{count}}",
+    "detectorFullPattern": "Detector lleno con {{count}} fotones: pulsa Borrar",
     "detectorDragName": "Detector Compton",
     "detectorDragTitle": "Mover el detector",
     "detectorDragHelp": "Usa Izquierda y Derecha o A y D para cambiar el ángulo del detector. Mantén pulsada Mayús para dar pasos más pequeños.",
@@ -114,7 +115,7 @@
     "photonHeading": "Fotón",
     "energy": "Energía",
     "presets": {
-      "threshold": "1,022 MeV",
+      "aboveThreshold": "1,03 MeV",
       "problem": "2,50 MeV",
       "workedExample": "3,00 MeV"
     },
@@ -136,8 +137,8 @@
     "momentumTitle": "Balance de momento",
     "photonMomentum": "fotón, E/c",
     "pairMomentum": "par, como máximo",
-    "nucleusTakes": "El núcleo absorbe la diferencia.",
-    "nothingTakes": "No hay nada que absorba la diferencia.",
+    "nucleusTakesPattern": "El núcleo absorbe al menos {{least}} (aquí {{actual}}).",
+    "nothingTakesPattern": "No hay nada que absorba los {{least}} que faltan.",
     "status": {
       "below": "Bajo el umbral: no hay par",
       "allowed": "Se produce un par",
@@ -150,11 +151,10 @@
     "positronSpeed": "Rapidez del positrón",
     "nucleusMomentum": "p de retroceso del núcleo",
     "nucleusKinetic": "K de retroceso del núcleo",
-    "shortfall": "Déficit de momento",
+    "shortfall": "Déficit mínimo",
     "photonEnergy": "E del fotón",
     "restEnergyNeeded": "se necesita 2mₑc²",
-    "pairEnergy": "par",
-    "shortfallPattern": "{{message}} ({{shortfall}})"
+    "pairEnergy": "par"
   },
   "annihilation": {
     "positronHeading": "Positrón",
@@ -190,6 +190,7 @@
         "interactionHint": "Cambia el ángulo de dispersión y compara la longitud de onda dispersada con la incidente."
       },
       "currentDetailsPattern": "Un fotón de energía {{energy}} y longitud de onda {{wavelength}} se dispersa un ángulo de {{angle}}. Su longitud de onda aumenta {{shift}} hasta {{scatteredWavelength}}, y su energía baja a {{scatteredEnergy}}. El electrón retrocede a {{recoilAngle}} del haz con una energía cinética de {{kinetic}}.",
+      "noScatteringDetailsPattern": "Un fotón de energía {{energy}} y longitud de onda {{wavelength}} sigue recto, a {{angle}}. No hay dispersión: su longitud de onda y su energía no cambian, y el electrón no retrocede.",
       "controls": {
         "energy": "Energía del fotón incidente",
         "energyHelp": "Ajusta la energía del fotón en una escala logarítmica, de 1 electronvoltio a 10 megaelectronvoltios.",
@@ -197,6 +198,7 @@
         "angle": "Ángulo de dispersión",
         "angleHelp": "Ángulo entre el fotón incidente y el dispersado, de 0 a 180 grados.",
         "includeBound": "También electrones ligados",
+        "includeBoundHelp": "Añade la línea sin corrimiento a la gráfica del espectrómetro. Disponible solo cuando se muestra esa gráfica.",
         "graph": "Gráfica",
         "graphHelp": "Elige la gráfica: el corrimiento de longitud de onda según el ángulo, un espectrómetro en el ángulo elegido, o el espectro de energía de un detector.",
         "firePhotons": "Lanzar fotones",
@@ -207,6 +209,8 @@
       "responses": {
         "firingStarted": "Lanzando fotones al detector para construir el espectro de energía.",
         "firingStopped": "Se detuvo el lanzamiento de fotones.",
+        "detectorFull": "El detector está lleno, así que se detuvo el lanzamiento. Borra el espectro para volver a lanzar fotones.",
+        "noScatteringPattern": "Ángulo de dispersión {{angle}}: sin dispersión ni retroceso.",
         "scatteringUpdatedPattern": "Ángulo de dispersión {{angle}}: la longitud de onda aumenta {{shift}} hasta {{scatteredWavelength}}, fotón dispersado de {{scatteredEnergy}}."
       }
     },
@@ -240,7 +244,7 @@
       "screenSummary": {
         "playArea": "El área de juego muestra un fotón que llega por la izquierda, el electrón y el positrón que puede producir, y barras que comparan la energía y el momento antes y después.",
         "controlArea": "El área de control ajusta la energía del fotón, si hay un núcleo cerca, cómo se reparte la energía cinética entre el electrón y el positrón, y si un campo magnético curva sus trazas.",
-        "interactionHint": "Baja la energía del fotón por debajo de 1,022 megaelectronvoltios y luego quita el núcleo."
+        "interactionHint": "Baja la energía del fotón por debajo de 1,022 megaelectronvoltios. Luego vuelve a subirla y quita el núcleo."
       },
       "currentDetailsPattern": "Un fotón de {{energy}}, {{surroundings}}. {{status}}.",
       "productsPattern": "El electrón se lleva {{electronKinetic}} y el positrón {{positronKinetic}} de energía cinética. El núcleo absorbe un momento de {{nucleusMomentum}} y solo {{nucleusKinetic}} de energía.",
@@ -265,6 +269,7 @@
         "interactionHint": "Empieza con el positrón en reposo, luego dale energía cinética y observa que los fotones dejan de salir en sentidos opuestos."
       },
       "currentDetailsPattern": "Un positrón con energía cinética {{kinetic}} se aniquila con un electrón en reposo. El fotón 1 lleva {{energy1}} en la dirección {{angle1}}, el fotón 2 lleva {{energy2}} en la dirección {{angle2}}. El ángulo entre ellos es de {{opening}}.",
+      "onePhotonDetailsPattern": "Un positrón con energía cinética {{kinetic}} se encuentra con un electrón en reposo. Un solo fotón tendría que llevar un momento de {{needed}}, pero el par solo aporta {{available}}. La aniquilación en un solo fotón está prohibida.",
       "controls": {
         "kinetic": "Energía cinética del positrón",
         "kineticHelp": "Energía cinética del positrón en megaelectronvoltios. Cero es la aniquilación en reposo.",
@@ -278,7 +283,11 @@
         "petShowTracer": "Mostrar el trazador",
         "tracer": "Trazador",
         "tracerHelp": "Mueve el trazador dentro del anillo de detectores con las flechas del teclado o arrastrándolo.",
-        "tracerValuePattern": "Trazador a {{x}} centímetros a la derecha y {{y}} centímetros por encima del centro del anillo."
+        "tracerValuePattern": "Trazador a {{horizontal}} y {{vertical}} del centro del anillo.",
+        "tracerLeftPattern": "{{distance}} centímetros a la izquierda",
+        "tracerRightPattern": "{{distance}} centímetros a la derecha",
+        "tracerUpPattern": "{{distance}} centímetros por encima",
+        "tracerDownPattern": "{{distance}} centímetros por debajo"
       },
       "responses": {
         "onePhotonForbidden": "La aniquilación en un solo fotón está prohibida: el momento no puede conservarse sin un segundo fotón.",

@@ -84,6 +84,7 @@ export class PetRingNode extends Node {
       focusable: true,
       ariaRole: "application",
       accessibleName: a11y.tracerStringProperty,
+      accessibleNameBehavior: (_node, nodeOptions, name) => ({ ...nodeOptions, ariaLabel: name }),
       accessibleHelpText: a11y.tracerHelpStringProperty,
       visibleProperty: model.showTracerProperty,
     });
@@ -109,13 +110,25 @@ export class PetRingNode extends Node {
         end: () => tracer.addAccessibleObjectResponse(positionResponse),
       }),
     );
-    Multilink.multilink([model.tracerPositionProperty, a11y.tracerValuePatternStringProperty], (position, pattern) => {
-      tracer.center = transform.modelToViewPosition(position);
-      positionResponse = StringUtils.fillIn(pattern, {
-        x: formatTickValue(position.x, 0),
-        y: formatTickValue(position.y, 0),
-      });
-    });
+    const distance = (pattern: string, value: number): string =>
+      StringUtils.fillIn(pattern, { distance: formatTickValue(Math.abs(value), 0) });
+    Multilink.multilink(
+      [
+        model.tracerPositionProperty,
+        a11y.tracerValuePatternStringProperty,
+        a11y.tracerLeftPatternStringProperty,
+        a11y.tracerRightPatternStringProperty,
+        a11y.tracerUpPatternStringProperty,
+        a11y.tracerDownPatternStringProperty,
+      ],
+      (position, pattern, left, right, up, down) => {
+        tracer.center = transform.modelToViewPosition(position);
+        positionResponse = StringUtils.fillIn(pattern, {
+          horizontal: distance(position.x < 0 ? left : right, position.x),
+          vertical: distance(position.y < 0 ? down : up, position.y),
+        });
+      },
+    );
 
     let fired: Rectangle[] = [];
     model.linesChangedEmitter.addListener(() => {

@@ -8,8 +8,9 @@
  * comes first; whatever is left is kinetic energy, shared as the control says.
  *
  * Momentum: the photon's E/c against the most a pair of that energy can carry.
- * The pair's bar is always shorter. The gap is what the nucleus absorbs, or, in
- * empty space, what makes the process impossible.
+ * The pair's bar is always shorter. The gap is the least the nucleus can absorb,
+ * or, in empty space, what makes the process impossible. The pair of the event
+ * shown leaves at an angle, so its nucleus takes more; the caption gives both.
  */
 
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
@@ -138,13 +139,12 @@ export class PairBudgetNode extends Node {
         model.statusProperty,
         model.sharePercentProperty,
         model.shortfallProperty,
-        strings.nucleusTakesStringProperty,
-        strings.nothingTakesStringProperty,
+        strings.nucleusTakesPatternStringProperty,
+        strings.nothingTakesPatternStringProperty,
         strings.status.belowStringProperty,
-        strings.shortfallPatternStringProperty,
         restNeededLabel.localBoundsProperty,
       ],
-      (energy, event, status, sharePercent, shortfall, nucleusTakes, nothingTakes, below, pattern) => {
+      (energy, event, status, sharePercent, shortfall, nucleusTakes, nothingTakes, below) => {
         const scale = BAR_WIDTH / Math.max(MINIMUM_FULL_SCALE_KEV, 1.1 * energy);
         const photonWidth = energy * scale;
         photonEnergyBar.rectWidth = photonWidth;
@@ -192,9 +192,9 @@ export class PairBudgetNode extends Node {
               : PhotonInteractionsColors.limitColorProperty;
         }
         caption.string = enough
-          ? StringUtils.fillIn(pattern, {
-              message: status === "allowed" ? nucleusTakes : nothingTakes,
-              shortfall: formatEnergy(shortfall, PAIR_VIEW.BUDGET_CAPTION_DIGITS, "/c"),
+          ? StringUtils.fillIn(event ? nucleusTakes : nothingTakes, {
+              least: formatEnergy(shortfall, PAIR_VIEW.BUDGET_CAPTION_DIGITS, "/c"),
+              actual: event ? formatEnergy(event.nucleusMomentum, PAIR_VIEW.NUCLEUS_MOMENTUM_DIGITS, "/c") : "",
             })
           : below;
         caption.fill =

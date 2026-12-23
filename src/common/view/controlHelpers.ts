@@ -7,14 +7,18 @@
  * helpers of the same name.
  */
 
-import type { PhetioProperty, TReadOnlyProperty } from "scenerystack/axon";
+import type { PhetioProperty, Property, TReadOnlyProperty } from "scenerystack/axon";
 import { Dimension2, type Range } from "scenerystack/dot";
 import { Node, Text, type TPaint } from "scenerystack/scenery";
-import { NumberControl } from "scenerystack/scenery-phet";
+import { NumberControl, PlayPauseButton } from "scenerystack/scenery-phet";
 import { Checkbox, RectangularPushButton, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
 import PhotonInteractionsColors from "../../PhotonInteractionsColors.js";
 import { CONTROL_WIDTH, CONTROLS, FONTS } from "../../PhotonInteractionsConstants.js";
-import { FLAT_RECTANGULAR_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../PhotonInteractionsButtonOptions.js";
+import {
+  FLAT_BUTTON_APPEARANCE_OPTIONS,
+  FLAT_RECTANGULAR_BUTTON_OPTIONS,
+  LIGHT_SURFACE_TEXT_FILL,
+} from "../PhotonInteractionsButtonOptions.js";
 
 export type NumberControlConfig = {
   titleProperty: TReadOnlyProperty<string>;
@@ -25,6 +29,8 @@ export type NumberControlConfig = {
   delta: number;
   /** A sub-range of `range` the value is currently allowed into, when that depends on the model. */
   enabledRangeProperty?: TReadOnlyProperty<Range>;
+  /** Whether the control does anything in the current mode; omit for "always". */
+  enabledProperty?: TReadOnlyProperty<boolean>;
   /**
    * Overall width the control should fit; defaults to CONTROL_WIDTH. A narrow
    * control puts its title on a row of its own so the title is not squeezed.
@@ -81,6 +87,7 @@ export const createNumberControl = (
     // Spread rather than assign: `exactOptionalPropertyTypes` rejects an explicit
     // undefined, and "no sub-range" must mean "absent".
     ...(config.enabledRangeProperty ? { enabledRangeProperty: config.enabledRangeProperty } : {}),
+    ...(config.enabledProperty ? { enabledProperty: config.enabledProperty } : {}),
   });
 
 /** A themed checkbox with its label. */
@@ -88,21 +95,30 @@ export const createCheckbox = (
   property: PhetioProperty<boolean>,
   labelProperty: TReadOnlyProperty<string>,
   accessibleName: TReadOnlyProperty<string>,
-  width = CONTROL_WIDTH,
+  enabledProperty?: TReadOnlyProperty<boolean>,
 ): Checkbox =>
   new Checkbox(
     property,
     new Text(labelProperty, {
       font: FONTS.READOUT,
       fill: PhotonInteractionsColors.textColorProperty,
-      maxWidth: width - CONTROLS.CHECKBOX_LABEL_WIDTH_RESERVE,
+      maxWidth: CONTROL_WIDTH - CONTROLS.CHECKBOX_LABEL_WIDTH_RESERVE,
     }),
     {
       checkboxColor: PhotonInteractionsColors.textColorProperty,
       checkboxColorBackground: PhotonInteractionsColors.panelBackgroundColorProperty,
       accessibleName,
+      ...(enabledProperty ? { enabledProperty } : {}),
     },
   );
+
+/** A small play/pause button for the bottom corner of an animated picture. */
+export const createPlayPauseButton = (isPlayingProperty: Property<boolean>): PlayPauseButton =>
+  new PlayPauseButton(isPlayingProperty, {
+    ...FLAT_BUTTON_APPEARANCE_OPTIONS,
+    radius: CONTROLS.PLAY_PAUSE_BUTTON_RADIUS,
+    baseColor: PhotonInteractionsColors.controlSurfaceColorProperty,
+  });
 
 /**
  * A themed flat push button carrying a text label. `enabledProperty` is optional,

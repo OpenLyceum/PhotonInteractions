@@ -41,6 +41,9 @@ export class XRayTubeModel implements TModel {
   public readonly axisProperty: StringUnionProperty<SpectrumAxis>;
   public readonly showMoseleyProperty: BooleanProperty;
 
+  /** Whether the electrons in the picture of the tube are moving. */
+  public readonly isPlayingProperty: BooleanProperty;
+
   public readonly targetProperty: TReadOnlyProperty<XRayTarget>;
 
   /** Duane–Hunt limit λ_min, pm. */
@@ -65,6 +68,7 @@ export class XRayTubeModel implements TModel {
     this.targetIdProperty = new StringUnionProperty<XRayTargetId>("tungsten", { validValues: XRayTargetIdValues });
     this.axisProperty = new StringUnionProperty<SpectrumAxis>("wavelength", { validValues: SpectrumAxisValues });
     this.showMoseleyProperty = new BooleanProperty(false);
+    this.isPlayingProperty = new BooleanProperty(true);
 
     this.targetProperty = new DerivedProperty([this.targetIdProperty], (id) => xrayTargetById(id));
     this.minimumWavelengthProperty = new DerivedProperty([this.voltageProperty], (voltage) =>
@@ -94,6 +98,7 @@ export class XRayTubeModel implements TModel {
     this.targetIdProperty.reset();
     this.axisProperty.reset();
     this.showMoseleyProperty.reset();
+    this.isPlayingProperty.reset();
   }
 
   public step(_dt: number): void {
